@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#09111E">
+  <title>Phòng Thí Nghiệm Vật Lý 3D: Lực Cản Của Nước</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Local Three.js r147 UMD + OrbitControls (100% Offline Ready: file://, http://, https://) -->
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/OrbitControls.js"></script>
+</head>
+<body>
+  <div class="phet-shell">
+    <main class="phet-viewport" id="phet-viewport">
+      <!-- Shared Fullscreen 3D WebGL Canvas -->
+      <div id="three-container" class="three-container" aria-label="Phòng thí nghiệm vật lý 3D tương tác xoay 360 độ và thu phóng"></div>
+
+      <!-- Floating Top-Center Toast -->
+      <div class="lab-toast is-info" id="lab-toast" role="status" aria-live="polite">
+        <span class="toast-dot" aria-hidden="true"></span>
+        <span id="lab-toast-text">Kéo chuột để xoay góc nhìn 3D · Cuộn để phóng to/thu nhỏ · Lắp 8 dụng cụ vào bộ thí nghiệm rồi bấm Nộp bài</span>
+      </div>
+
+      <!-- Floating Camera Angle Presets (Top-Center below toast) -->
+      <div class="camera-bar" role="group" aria-label="Góc nhìn 3D">
+        <button type="button" class="cam-btn is-active" data-cam="iso">Góc 3D</button>
+        <button type="button" class="cam-btn" data-cam="front">Chính diện</button>
+        <button type="button" class="cam-btn" data-cam="top">Từ trên</button>
+        <button type="button" class="cam-btn" data-cam="scale">Cận lực kế</button>
+      </div>
+
+      <!-- ==================== FLOATING PANELS FOR 1A: LẮP RÁP ==================== -->
+      <div class="view-overlay is-active" id="overlay-1a">
+        <aside class="float-panel panel-left panel-toolbox" aria-label="Khay dụng cụ thí nghiệm">
+          <div class="panel-head">
+            <span>Dụng cụ</span>
+            <strong class="mono-num" id="assembly-counter">0/8</strong>
+          </div>
+          <div class="toolbox-scroll" id="equipment-tray">
+            <button type="button" class="tool-item" data-item="rail" aria-pressed="false">
+              <span class="tool-num">1</span>
+              <svg viewBox="0 0 96 36" fill="none" aria-hidden="true">
+                <rect x="6" y="10" width="84" height="5" rx="1.5" fill="#E2E8F0" stroke="#475569" stroke-width="1.5"></rect>
+                <rect x="6" y="21" width="84" height="5" rx="1.5" fill="#CBD5E1" stroke="#475569" stroke-width="1.5"></rect>
+                <rect x="28" y="8" width="6" height="20" rx="1" fill="#1E293B"></rect>
+                <rect x="82" y="8" width="6" height="20" rx="1" fill="#1E293B"></rect>
+              </svg>
+              <span class="tool-label">Đường ray đôi</span>
+            </button>
+
+            <button type="button" class="tool-item" data-item="cartLeft" aria-pressed="false">
+              <span class="tool-num">2</span>
+              <svg viewBox="0 0 96 42" fill="none" aria-hidden="true">
+                <rect x="20" y="14" width="56" height="18" rx="3" fill="#1E293B"></rect>
+                <ellipse cx="48" cy="12" rx="12" ry="5" fill="#F8FAFC" stroke="#64748B" stroke-width="1.5"></ellipse>
+                <circle cx="32" cy="34" r="5" fill="#0F172A"></circle>
+                <circle cx="64" cy="34" r="5" fill="#0F172A"></circle>
+              </svg>
+              <span class="tool-label">Xe ròng rọc</span>
+            </button>
+
+            <button type="button" class="tool-item" data-item="cartRight" aria-pressed="false">
+              <span class="tool-num">3</span>
+              <svg viewBox="0 0 96 42" fill="none" aria-hidden="true">
+                <rect x="20" y="12" width="56" height="20" rx="3" fill="#1E293B"></rect>
+                <circle cx="32" cy="34" r="5.5" fill="#0F172A"></circle>
+                <circle cx="64" cy="34" r="5.5" fill="#0F172A"></circle>
+              </svg>
+              <span class="tool-label">Xe lăn đen</span>
+            </button>
+
+            <button type="button" class="tool-item" data-item="plate" aria-pressed="false">
+              <span class="tool-num">4</span>
+              <svg viewBox="0 0 96 42" fill="none" aria-hidden="true">
+                <rect x="44" y="4" width="8" height="10" fill="#475569"></rect>
+                <rect x="30" y="14" width="36" height="24" rx="2" fill="#1E293B" stroke="#0F172A" stroke-width="1.5"></rect>
+              </svg>
+              <span class="tool-label">Tấm cản đen</span>
+            </button>
+
+            <button type="button" class="tool-item" data-item="scale" aria-pressed="false">
+              <span class="tool-num">5</span>
+              <svg viewBox="0 0 96 40" fill="none" aria-hidden="true">
+                <path d="M6 20 C6 15 12 15 14 20 C16 25 22 25 22 20" stroke="#94A3B8" stroke-width="2" fill="none"></path>
+                <rect x="22" y="13" width="6" height="14" rx="1.5" fill="#1D4ED8"></rect>
+                <rect x="28" y="14" width="44" height="12" rx="2" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2"></rect>
+                <line x1="32" y1="20" x2="50" y2="20" stroke="#1D4ED8" stroke-width="3"></line>
+                <line x1="48" y1="15" x2="48" y2="25" stroke="#1D4ED8" stroke-width="2.5"></line>
+                <path d="M50 20 l3-3 3 6 3-6 3 6 3-3" stroke="#64748B" stroke-width="1.5"></path>
+                <rect x="65" y="12" width="10" height="16" rx="2" fill="#1D4ED8"></rect>
+                <path d="M75 15 C84 15 84 25 75 25" stroke="#94A3B8" stroke-width="2" fill="none"></path>
+              </svg>
+              <span class="tool-label">Lực kế xanh</span>
+            </button>
+
+            <button type="button" class="tool-item" data-item="motor" aria-pressed="false">
+              <span class="tool-num">6</span>
+              <svg viewBox="0 0 96 42" fill="none" aria-hidden="true">
+                <rect x="38" y="10" width="8" height="28" fill="#CBD5E1"></rect>
+                <circle cx="48" cy="18" r="11" fill="#1E293B" stroke="#0F172A" stroke-width="2"></circle>
+                <circle cx="48" cy="18" r="4" fill="#64748B"></circle>
+              </svg>
+              <span class="tool-label">Trụ mô-tơ</span>
+            </button>
+
+            <button type="button" class="tool-item" data-item="ctrlBox" aria-pressed="false">
+              <span class="tool-num">7</span>
+              <svg viewBox="0 0 96 40" fill="none" aria-hidden="true">
+                <rect x="20" y="12" width="56" height="20" rx="3" fill="#1E293B"></rect>
+                <rect x="28" y="17" width="10" height="8" rx="1" fill="#FACC15"></rect>
+                <rect x="43" y="17" width="10" height="8" rx="1" fill="#EF4444"></rect>
+                <rect x="58" y="17" width="10" height="8" rx="1" fill="#22C55E"></rect>
+              </svg>
+              <span class="tool-label">Hộp nút bấm</span>
+            </button>
+
+            <button type="button" class="tool-item" data-item="cord" aria-pressed="false">
+              <span class="tool-num">8</span>
+              <svg viewBox="0 0 96 36" fill="none" aria-hidden="true">
+                <line x1="12" y1="18" x2="84" y2="18" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"></line>
+                <circle cx="12" cy="18" r="3.5" fill="#0F172A"></circle>
+                <circle cx="84" cy="18" r="3.5" fill="#0F172A"></circle>
+              </svg>
+              <span class="tool-label">Dây kéo</span>
+            </button>
+          </div>
+        </aside>
+
+        <div class="submit-bar-1a">
+          <button type="button" class="phet-btn phet-btn-submit" id="btn-submit-1a">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m9 12 2 2 4-4"></path><circle cx="12" cy="12" r="9"></circle></svg>
+            <span>Nộp bài</span>
+          </button>
+          <button type="button" class="phet-btn phet-btn-accent" id="btn-hint-1a" hidden>
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path></svg>
+            <span>Gợi ý lắp</span>
+          </button>
+          <button type="button" class="phet-btn phet-btn-success" id="btn-goto-s1-b" hidden>
+            <span>Sang 1B · Khảo sát →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== FLOATING PANELS FOR 1B: KHẢO SÁT ==================== -->
+      <div class="view-overlay" id="overlay-1b" hidden>
+        <aside class="float-panel panel-left panel-compact">
+          <div class="panel-label">Hộp nút 3D</div>
+          <div class="ctrl-legend">
+            <div class="ctrl-legend-row"><span class="swatch-btn swatch-green"></span><span>Xanh: Chạy mô-tơ</span></div>
+            <div class="ctrl-legend-row"><span class="swatch-btn swatch-red"></span><span>Đỏ: Dừng / Về đầu</span></div>
+            <div class="ctrl-legend-row"><span class="swatch-btn swatch-yellow"></span><span>Vàng: Đổ nước (0→50→100%)</span></div>
+          </div>
+        </aside>
+
+        <aside class="float-panel panel-right panel-inspector">
+          <div class="inspector-box">
+            <label class="phet-check">
+              <input type="checkbox" id="s1-show-vectors" checked>
+              <span>Mũi tên lực 3D</span>
+            </label>
+          </div>
+
+          <div class="inspector-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <span class="readout-label" style="color:var(--ink-700)">Mực nước</span>
+              <strong class="mono-num" id="s1-water-pct" style="font-size:0.82rem;color:var(--blue-600)">0%</strong>
+            </div>
+            <input type="range" id="s1-water-slider" min="0" max="100" step="10" value="0" style="width:100%;accent-color:#0284c7;cursor:pointer;">
+          </div>
+
+          <div class="inspector-box readout-box">
+            <span class="readout-label">Lực kế xanh</span>
+            <strong class="readout-val mono-num" id="s1-hud-force">0.00 N</strong>
+          </div>
+
+          <div class="inspector-box">
+            <div class="mini-table">
+              <div class="mini-row"><span>Không nước</span><strong class="mono-num" id="s1-data-air">—</strong></div>
+              <div class="mini-row"><span>Ngập nước</span><strong class="mono-num" id="s1-data-water">—</strong></div>
+            </div>
+          </div>
+
+          <button type="button" class="phet-btn phet-btn-secondary" id="btn-s1-record" disabled>Ghi số liệu</button>
+        </aside>
+      </div>
+
+      <!-- ==================== FLOATING PANELS FOR 2A: DIỆN TÍCH ==================== -->
+      <div class="view-overlay" id="overlay-2a" hidden>
+        <aside class="float-panel panel-left panel-compact">
+          <div class="panel-label">Hộp nút 3D</div>
+          <div class="ctrl-legend">
+            <div class="ctrl-legend-row"><span class="swatch-btn swatch-green"></span><span>Xanh: Chạy mô-tơ</span></div>
+            <div class="ctrl-legend-row"><span class="swatch-btn swatch-red"></span><span>Đỏ: Dừng / Về đầu</span></div>
+            <div class="ctrl-legend-row"><span class="swatch-btn swatch-yellow"></span><span>Vàng: Đổi tấm cản</span></div>
+          </div>
+          <div class="panel-divider"></div>
+          <div class="panel-group">
+            <span class="panel-label">Tấm cản đang lắp</span>
+            <button type="button" class="phet-toggle is-active" data-area="small">Nhỏ · 20 cm²</button>
+            <button type="button" class="phet-toggle" data-area="medium">Vừa · 45 cm²</button>
+            <button type="button" class="phet-toggle" data-area="large">To · 80 cm²</button>
+          </div>
+        </aside>
+
+        <aside class="float-panel panel-right panel-inspector">
+          <div class="inspector-box readout-box">
+            <span class="readout-label">Lực kế / Thời gian</span>
+            <strong class="readout-val mono-num" id="s2a-hud-force">0.00 N</strong>
+            <span class="readout-sub mono-num" id="s2a-hud-time">0.0 s</span>
+          </div>
+          <div class="inspector-box">
+            <div class="mini-table">
+              <div class="mini-row"><span>Nhỏ</span><strong class="mono-num" id="s2a-rec-small">—</strong></div>
+              <div class="mini-row"><span>Vừa</span><strong class="mono-num" id="s2a-rec-medium">—</strong></div>
+              <div class="mini-row"><span>Lớn</span><strong class="mono-num" id="s2a-rec-large">—</strong></div>
+            </div>
+          </div>
+          <button type="button" class="phet-btn phet-btn-secondary" id="btn-s2a-record" disabled>Ghi số liệu</button>
+        </aside>
+      </div>
+
+      <!-- ==================== FLOATING PANELS FOR 2B: HÌNH DẠNG ==================== -->
+      <div class="view-overlay" id="overlay-2b" hidden>
+        <aside class="float-panel panel-left panel-compact">
+          <div class="panel-label">Hộp nút 3D</div>
+          <div class="ctrl-legend">
+            <div class="ctrl-legend-row"><span class="swatch-btn swatch-green"></span><span>Xanh: Chạy mô-tơ / Đua</span></div>
+            <div class="ctrl-legend-row"><span class="swatch-btn swatch-red"></span><span>Đỏ: Dừng / Về đầu</span></div>
+            <div class="ctrl-legend-row"><span class="swatch-btn swatch-yellow"></span><span>Vàng: Đổi vật cản</span></div>
+          </div>
+          <div class="panel-divider"></div>
+          <div class="panel-group">
+            <span class="panel-label">Hình dạng vật cản</span>
+            <button type="button" class="phet-toggle is-active" data-shape="flat">Mặt dẹt (Bắp Cải)</button>
+            <button type="button" class="phet-toggle" data-shape="streamlined">Thuôn dài (Tia Chớp)</button>
+            <button type="button" class="phet-toggle" data-shape="race">Đua song song 3D</button>
+          </div>
+        </aside>
+
+        <aside class="float-panel panel-right panel-inspector">
+          <div class="inspector-box readout-box">
+            <span class="readout-label">Lực kế / Thời gian</span>
+            <strong class="readout-val mono-num" id="s2b-hud-force">0.00 N</strong>
+            <span class="readout-sub mono-num" id="s2b-hud-time">0.0 s</span>
+          </div>
+          <div class="inspector-box">
+            <div class="mini-table">
+              <div class="mini-row"><span>Mặt dẹt</span><strong class="mono-num" id="s2b-rec-flat">—</strong></div>
+              <div class="mini-row"><span>Thuôn gọn</span><strong class="mono-num" id="s2b-rec-streamlined">—</strong></div>
+            </div>
+          </div>
+          <button type="button" class="phet-btn phet-btn-secondary" id="btn-s2b-record" disabled>Ghi số liệu</button>
+        </aside>
+      </div>
+
+      <!-- Floating Bottom-Right Reset Button -->
+      <button type="button" class="fab-reset" id="btn-reset-all" title="Làm lại toàn bộ" aria-label="Làm lại toàn bộ">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+      </button>
+    </main>
+
+    <!-- Bottom PhET-Style Navigation Bar -->
+    <nav class="phet-bottom-bar" aria-label="Chuyển màn hình thí nghiệm">
+      <div class="bar-left"><span class="bar-title">Thí nghiệm 3D · Lực cản của nước</span></div>
+      <div class="bar-tabs" role="tablist">
+        <button type="button" class="bar-tab is-active" role="tab" data-view="1a" aria-selected="true">
+          <span>1A · Lắp ráp</span>
+        </button>
+        <button type="button" class="bar-tab is-locked" role="tab" data-view="1b" aria-selected="false" aria-disabled="true">
+          <span>1B · Khảo sát</span>
+          <svg class="lock-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        </button>
+        <button type="button" class="bar-tab is-locked" role="tab" data-view="2a" aria-selected="false" aria-disabled="true">
+          <span>2A · Diện tích</span>
+          <svg class="lock-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        </button>
+        <button type="button" class="bar-tab is-locked" role="tab" data-view="2b" aria-selected="false" aria-disabled="true">
+          <span>2B · Hình dạng</span>
+          <svg class="lock-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        </button>
+      </div>
+      <div class="bar-right">
+        <span class="bar-progress" id="progress-badge"><strong class="mono-num" id="progress-count">0/2</strong> Trạm</span>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: CHỨNG NHẬN ==================== -->
+  <div class="modal-backdrop" id="certificate-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cert-title">
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close-modal="certificate-modal" aria-label="Đóng">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+      </button>
+      <div class="cert-header">
+        <h2 id="cert-title" class="cert-title">Chứng nhận Đội Cố Vấn Đại Dương</h2>
+        <p class="cert-subtitle">Hoàn thành thí nghiệm 3D · Lực cản của nước</p>
+      </div>
+      <div class="cert-name-row">
+        <label for="cert-student-name">Tên HS / Nhóm:</label>
+        <input type="text" id="cert-student-name" class="text-input" placeholder="Ví dụ: Nhóm 1 - Lớp 6A" maxlength="60">
+      </div>
+      <div class="cert-summary-grid" id="cert-summary-grid"></div>
+      <div class="modal-actions">
+        <button type="button" class="phet-btn phet-btn-primary" id="btn-print-cert">In phiếu</button>
+        <button type="button" class="phet-btn phet-btn-outline" data-close-modal="certificate-modal">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: XÁC NHẬN LÀM LẠI ==================== -->
+  <div class="modal-backdrop" id="reset-modal" hidden role="dialog" aria-modal="true" aria-labelledby="reset-title">
+    <div class="modal-card confirm-card">
+      <h2 id="reset-title" class="modal-title">Làm lại toàn bộ thí nghiệm?</h2>
+      <p class="confirm-desc">Toàn bộ dụng cụ đã lắp, số liệu và câu trả lời sẽ được đặt lại từ đầu.</p>
+      <div class="modal-actions">
+        <button type="button" class="phet-btn phet-btn-danger" id="btn-confirm-reset">Làm lại</button>
+        <button type="button" class="phet-btn phet-btn-outline" data-close-modal="reset-modal">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "Phòng Thí Nghiệm Vật Lý 3D: Lực Cản Của Nước",
+  "short_name": "TN Lực Cản 3D",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#DCE7F2",
+  "theme_color": "#09111E",
+  "orientation": "any"
+}
